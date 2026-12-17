@@ -1,0 +1,19 @@
+diff --git a/src/30-helpers.sh b/src/30-helpers.sh
+index 13cba85..ee8972e 100644
+--- a/src/30-helpers.sh
++++ b/src/30-helpers.sh
+@@ -119,6 +119,14 @@ download_with_retries() {
+     # --fail makes curl report an HTTP error instead of saving the error page as
+     # if it were the requested file. A checksum mismatch counts as a failed
+     # attempt, so a truncated or tampered mirror response is retried.
++    # A file in SOURCE_CACHE is used only when it matches a pinned checksum.
++    DOWNLOAD_CACHED="${SOURCE_CACHE:-}/${2##*/}"
++    if [ -n "${SOURCE_CACHE:-}" ] && [ -n "$3" ] && [ -s "$DOWNLOAD_CACHED" ] &&
++        verify_checksum "$DOWNLOAD_CACHED" "$3" && cp "$DOWNLOAD_CACHED" "$2"; then
++        echo "Using the copy in SOURCE_CACHE"
++        return 0
++    fi
++
+     RETRY_COUNT=0
+ 
+     # shellcheck disable=SC2086 # DOWNLOAD_MAX_RETRIES is an integer literal set in 20-globals.sh

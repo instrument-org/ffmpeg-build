@@ -95,6 +95,19 @@ jobs:
           mkdir tools/path
           ln -s ../bin/meson ../bin/ninja tools/path/
           echo "$PWD/tools/path" >> "$GITHUB_PATH"
+      # The tarballs the latest release was built from, so a library's own
+      # server being down does not fail the build. The build script takes only
+      # those matching its pinned checksums and downloads the rest.
+      - name: cached sources
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir cache
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern source-macos.tar
+          tar -xOf source-macos.tar libraries.tar | tar -xf - -C cache
+          rm source-macos.tar
       - name: build
         run: |
           set -euo pipefail
@@ -104,7 +117,7 @@ jobs:
           for p in build/patches/ffmpeg-build-script/*.patch; do git -C script apply --verbose "../$p"; done
           mkdir work && cd work
           start=$SECONDS
-          ../script/build-ffmpeg --build --enable-gpl-and-non-free --ffmpeg-version="$FFMPEG" --disable="$OMIT_MACOS" --skip-install
+          SOURCE_CACHE="$GITHUB_WORKSPACE/cache" ../script/build-ffmpeg --build --enable-gpl-and-non-free --ffmpeg-version="$FFMPEG" --disable="$OMIT_MACOS" --skip-install
           echo "build $((SECONDS - start))s" | tee ../timings.txt
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: failure()

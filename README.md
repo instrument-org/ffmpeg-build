@@ -31,6 +31,7 @@ Every release attaches that source, as the GPL asks of anyone shipping the binar
 | `patches/ffmpeg-builds/0002-append-configure-flags.patch` | Appends `FF_CONFIGURE_EXTRA` to FFmpeg's configure line, which the workflow sets to `OMIT_CONFIGURE`; the images bake their own flags in | BtbN's build takes extra configure flags |
 | `patches/ffmpeg-build-script/0001-gpl-without-nonfree.patch` | The script's one switch for GPL codecs also turns on `--enable-nonfree` and fdk-aac; this keeps the GPL half only | the script gets a GPL-only switch |
 | `patches/ffmpeg-build-script/0002-share-ffmpegs-libraries.patch` | Builds FFmpeg's own libraries shared, named relative to the program, where the script links a full copy into each of `ffmpeg` and `ffprobe` | the script gets a switch for shared FFmpeg libraries |
+| `patches/ffmpeg-build-script/0003-take-sources-from-a-cache.patch` | Takes a tarball from `SOURCE_CACHE`, which the workflow fills from the latest release's `source-macos.tar`, when it matches the pinned checksum, so a library's server being down does not fail the build | the script can read sources from a folder |
 
 ## Releasing
 

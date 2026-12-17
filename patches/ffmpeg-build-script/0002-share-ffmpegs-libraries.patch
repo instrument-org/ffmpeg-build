@@ -1,0 +1,17 @@
+diff --git a/src/95-ffmpeg.sh b/src/95-ffmpeg.sh
+index efe472b..e2346fe 100644
+--- a/src/95-ffmpeg.sh
++++ b/src/95-ffmpeg.sh
+@@ -60,9 +60,10 @@ fi
+ 
+ execute ./configure "${CONFIGURE_OPTIONS[@]}" \
+     --disable-debug \
+-    --disable-shared \
++    --disable-static \
+     --enable-pthreads \
+-    --enable-static \
++    --enable-shared \
++    --install-name-dir="@executable_path/../lib" \
+     --enable-version3 \
+     --extra-cflags="${CFLAGS}" \
+     --extra-ldexeflags="${LDEXEFLAGS}" \

@@ -108,16 +108,14 @@ jobs:
       - name: package
         run: |
           set -euo pipefail
-          mkdir -p out/bin out/licenses
+          mkdir -p out/bin out/lib out/licenses
           cp work/workspace/bin/ffmpeg work/workspace/bin/ffprobe out/bin/
-          # Everything but the system's own libraries has to be linked in.
-          for b in out/bin/*; do
-            otool -L "$b"
-            if otool -L "$b" | tail -n +2 | awk '{print $1}' | grep -v -E '^(/usr/lib/|/System/Library/)'; then
-              echo "$b links a library outside the system"; exit 1
-            fi
-            otool -l "$b" | grep -A3 LC_BUILD_VERSION | grep minos
+          # FFmpeg's own libraries, by the names the programs load, as real
+          # files; every codec library is linked into them.
+          for f in work/workspace/lib/lib{av,sw}*.dylib; do
+            if [[ $(basename "$f") =~ ^lib[a-z]+\.[0-9]+\.dylib$ ]]; then cp -L "$f" out/lib/; fi
           done
+          bash build/scripts/check-macos-links.sh out
           cp "$(find work/packages -name COPYING.GPLv3 | head -1)" out/licenses/
           bash build/scripts/package.sh ${{ matrix.target }}
       # The tarball of every library the macOS builds compile, FFmpeg's own

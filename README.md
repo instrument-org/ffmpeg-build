@@ -8,10 +8,10 @@ A few libraries are left out because another in the build does the same job, so 
 
 BtbN's Windows arm64 images leave out a few codec libraries the other targets carry: libvpx (FFmpeg still decodes VP8 and VP9 itself), libaom (dav1d decodes AV1 and SVT-AV1 encodes it), libopenmpt, Intel's libvpl, and the AVS2/AVS3 and LCEVC libraries.
 
-Each archive holds `bin/ffmpeg` and `bin/ffprobe`, `licenses/COPYING.GPLv3`, and `BUILDINFO.txt` naming what it was built from.
+Each archive holds `bin/ffmpeg` and `bin/ffprobe`, FFmpeg's libraries, `licenses/COPYING.GPLv3`, and `BUILDINFO.txt` naming what it was built from.
 
 - **Linux and Windows** come from [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds)' `gpl-shared` variant: the two programs share FFmpeg's libraries, beside them in `bin/` on Windows and in `lib/` on Linux (found through an `$ORIGIN/../lib` rpath). BtbN cross-compiles in Docker images that carry every dependency already built; `versions.env` pins the script's commit and each image's digest.
-- **macOS** comes from [markus-perl/ffmpeg-build-script](https://github.com/markus-perl/ffmpeg-build-script), which builds every library from a tarball pinned by SHA-256 and links them statically, for macOS 11 and newer. The workflow checks that each binary links nothing outside the system.
+- **macOS** comes from [markus-perl/ffmpeg-build-script](https://github.com/markus-perl/ffmpeg-build-script), which builds every library from a tarball pinned by SHA-256, for macOS 11 and newer. The two programs share FFmpeg's libraries in `lib/`, found relative to the program (`@executable_path/../lib`), and every codec library is linked statically into those. `scripts/check-macos-links.sh` fails a build that links anything outside the system and the archive.
 
 ## Source
 
@@ -30,6 +30,7 @@ Every release attaches that source, as the GPL asks of anyone shipping the binar
 | `patches/ffmpeg-builds/0001-checkout-a-pinned-commit.patch` | Checks out `FFMPEG_COMMIT` after cloning the release branch, which BtbN builds at its head | BtbN's build takes a commit |
 | `patches/ffmpeg-builds/0002-append-configure-flags.patch` | Appends `FF_CONFIGURE_EXTRA` to FFmpeg's configure line, which the workflow sets to `OMIT_CONFIGURE`; the images bake their own flags in | BtbN's build takes extra configure flags |
 | `patches/ffmpeg-build-script/0001-gpl-without-nonfree.patch` | The script's one switch for GPL codecs also turns on `--enable-nonfree` and fdk-aac; this keeps the GPL half only | the script gets a GPL-only switch |
+| `patches/ffmpeg-build-script/0002-share-ffmpegs-libraries.patch` | Builds FFmpeg's own libraries shared, named relative to the program, where the script links a full copy into each of `ffmpeg` and `ffprobe` | the script gets a switch for shared FFmpeg libraries |
 
 ## Releasing
 
